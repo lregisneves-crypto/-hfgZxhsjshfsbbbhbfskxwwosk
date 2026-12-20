@@ -1,663 +1,378 @@
--- Painel Piter Admin (WindUI) - tags: DONO (borda arco-íris) e userpainel (quem usa o painel)
--- Comandos pelo chat (a barra / ou ; é opcional):
---   bloquear painel <nick> [seg]   kick <nick>   kill <nick>   killplus <nick>
---   say <nick> <mensagem>   fling <nick>   freeze <nick> [seg]   unfreeze <nick>   bring <nick>
---   jail <nick> [seg]   unjail <nick>   view <nick>   unview
---   viewpaineladm
+-- Painel Piter Admin (versao curta, com Firebase)
+local FB = "https://servidor-script-default-rtdb.firebaseio.com"
+local DONO = "torradinhosdeleite"
 
--- executa primeiro o outro script; depois de 5 segundos executa este hub
-pcall(function()
-	loadstring(game:HttpGet("https://raw.githubusercontent.com/lregisneves-crypto/Painel-adm/main/README.md"))()
-end)
-task.wait(5)
-
-local DONO = "torradinhosdeleite" -- dono fixo: sempre recebe a tag DONO com borda arco-íris
-local TAG = "·" -- mensagem curta que cada painel manda no chat para o viewpaineladm e ao abrir o painel
-
-local UIS = game:GetService("UserInputService")
-local Players = game:GetService("Players")
-local TextChatService = game:GetService("TextChatService")
-local TweenService = game:GetService("TweenService")
-local Debris = game:GetService("Debris")
-local lp = Players.LocalPlayer
-
-local parent = (gethui and gethui()) or game:GetService("CoreGui")
-pcall(function()
-	local old = parent:FindFirstChild("PainelPiterAdminUI")
-	if old then old:Destroy() end
-end)
-
-local gui = Instance.new("ScreenGui")
-gui.Name = "PainelPiterAdminUI"
-gui.ResetOnSpawn = false
-gui.Parent = parent
-
-local function round(obj, r)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, r)
-	c.Parent = obj
-end
-
------------------------------------------------- Interface (WindUI)
-local WindUILib = loadstring(game:HttpGet(
-	"https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"
-))()
-
-local Window = WindUILib:CreateWindow({
-	Title = "Painel Piter Admin",
-	Icon = "shield",
-	Author = "",
-	Folder = "PainelPiterAdmin",
-	Size = UDim2.fromOffset(580, 460),
-	Transparent = true,
-	Theme = nil,
-	Resizable = false,
-	SideBarWidth = 200,
-	BackgroundImageTransparency = 0.42,
-	HideSearchBar = true,
-	ScrollBarEnabled = true,
-})
-
--- aba Início: quem fez o script e o canal
-local LINK_CANAL = "https://www.youtube.com/@piterB1-r6h"
-
-local TabInicio = Window:Tab({
-	Title = "Início",
-	Icon = "home",
-	Locked = false
-})
-
-local SecInicio = TabInicio:Section({
-	Title = "Sobre o script",
-	Icon = "info",
-	Opened = true
-})
-
-local function infoTexto(titulo, desc)
-	local ok = pcall(function() SecInicio:Paragraph({ Title = titulo, Desc = desc }) end)
-	if not ok then
-		pcall(function() TabInicio:Paragraph({ Title = titulo, Desc = desc }) end)
+-- tela de abertura (preta, P e T quicam, se misturam, nome, some devagar)
+do
+	local TW = game:GetService("TweenService")
+	local pai = (gethui and gethui()) or game:GetService("CoreGui")
+	local sg = Instance.new("ScreenGui") sg.IgnoreGuiInset = true sg.ResetOnSpawn = false sg.DisplayOrder = 999 sg.Parent = pai
+	local bg = Instance.new("Frame") bg.Size = UDim2.fromScale(1,1) bg.BackgroundColor3 = Color3.new(0,0,0) bg.BorderSizePixel = 0 bg.Parent = sg
+	local function letra(t, x)
+		local l = Instance.new("TextLabel") l.Size = UDim2.fromOffset(150,150) l.AnchorPoint = Vector2.new(.5,.5)
+		l.Position = UDim2.new(x,0,.3,0) l.BackgroundTransparency = 1 l.Text = t l.Font = Enum.Font.GothamBlack
+		l.TextSize = 80 l.TextColor3 = Color3.fromRGB(170,90,255) l.TextTransparency = 1 l.Parent = bg
+		return l
 	end
-end
-infoTexto("Criador do script", "Piter")
-infoTexto("Canal", "@piterB1-r6h (YouTube)")
-
-SecInicio:Button({
-	Title = "Copiar link do canal",
-	Desc = LINK_CANAL,
-	Callback = function()
-		local copiar = setclipboard or toclipboard or (Clipboard and Clipboard.set)
-		local msgN
-		if copiar and pcall(copiar, LINK_CANAL) then
-			msgN = "Link do canal copiado!"
-		else
-			msgN = "Não consegui copiar. Link: " .. LINK_CANAL
-		end
-		pcall(function()
-			WindUILib:Notify({ Title = "Painel Piter Admin", Content = msgN, Duration = 3.5 })
-		end)
-	end
-})
-
-local Tab = Window:Tab({
-	Title = "Comandos",
-	Icon = "terminal",
-	Locked = false
-})
-
-local Section = Tab:Section({
-	Title = "Admin",
-	Icon = "user-cog",
-	Opened = true
-})
-
--- notificações (usa as do WindUI)
-local function notificar(texto)
-	pcall(function()
-		WindUILib:Notify({ Title = "Painel Piter Admin", Content = texto, Duration = 3.5 })
-	end)
+	local p, t = letra("P", .38), letra("T", .62)
+	task.wait(.1)
+	for _, l in ipairs({p, t}) do TW:Create(l, TweenInfo.new(.3), {TextTransparency = 0}):Play() end
+	task.wait(.3)
+	local q = TweenInfo.new(.9, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out)
+	TW:Create(p, q, {Position = UDim2.new(.38,0,.5,0)}):Play()
+	TW:Create(t, q, {Position = UDim2.new(.62,0,.5,0)}):Play()
+	task.wait(1)
+	local c = TweenInfo.new(.35, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+	TW:Create(p, c, {Position = UDim2.new(.49,0,.5,0)}):Play()
+	TW:Create(t, c, {Position = UDim2.new(.51,0,.5,0)}):Play()
+	task.wait(.4)
+	local m = TweenInfo.new(.8, Enum.EasingStyle.Quad)
+	TW:Create(p, m, {Position = UDim2.new(.5,0,.5,0), Rotation = 360, TextSize = 110}):Play()
+	TW:Create(t, m, {Position = UDim2.new(.5,0,.5,0), Rotation = -360, TextSize = 110}):Play()
+	task.wait(1)
+	local nome = Instance.new("TextLabel") nome.Size = UDim2.new(1,0,0,40) nome.AnchorPoint = Vector2.new(.5,.5)
+	nome.Position = UDim2.new(.5,0,.72,0) nome.BackgroundTransparency = 1 nome.Text = "Piter B2 creador do script"
+	nome.Font = Enum.Font.GothamBold nome.TextSize = 26 nome.TextColor3 = Color3.new(1,1,1) nome.TextTransparency = 1 nome.Parent = bg
+	TW:Create(nome, TweenInfo.new(.5), {TextTransparency = 0}):Play()
+	task.wait(2)
+	local f = TweenInfo.new(2)
+	TW:Create(bg, f, {BackgroundTransparency = 1}):Play()
+	for _, l in ipairs({p, t, nome}) do TW:Create(l, f, {TextTransparency = 1}):Play() end
+	task.wait(2.1)
+	sg:Destroy()
 end
 
--- tela de bloqueio (cobre a tela toda enquanto o painel está bloqueado)
-local overlay = Instance.new("Frame")
-overlay.Size = UDim2.fromScale(1, 1)
-overlay.BackgroundColor3 = Color3.fromRGB(14, 8, 24)
-overlay.BorderSizePixel = 0
-overlay.Active = true
-overlay.Visible = false
-overlay.ZIndex = 100
-overlay.Parent = gui
+local P = game:GetService("Players")
+local H = game:GetService("HttpService")
+local lp = P.LocalPlayer
+local req = request or http_request or (syn and syn.request)
 
-local msg = Instance.new("TextLabel")
-msg.Size = UDim2.new(1, -30, 1, -30)
-msg.Position = UDim2.fromOffset(15, 15)
-msg.BackgroundTransparency = 1
-msg.Text = "Seu painel foi bloqueado pelos moderadores."
-msg.TextColor3 = Color3.fromRGB(255, 110, 140)
-msg.Font = Enum.Font.GothamBold
-msg.TextSize = 22
-msg.TextWrapped = true
-msg.ZIndex = 101
-msg.Parent = overlay
-
------------------------------------------------- Ações
-local function souEu(nick)
-	return nick == lp.Name:lower() or nick == lp.DisplayName:lower()
-end
-
-local function acharJogador(nick)
-	for _, p in ipairs(Players:GetPlayers()) do
-		if p.Name:lower() == nick or p.DisplayName:lower() == nick then return p end
+local function fb(m, c, d)
+	local ok, r = pcall(req, {Url = FB .. c .. ".json", Method = m,
+		Headers = {["Content-Type"] = "application/json"},
+		Body = d and H:JSONEncode(d) or nil})
+	if ok and r and r.Body and r.Body ~= "null" then
+		local o, j = pcall(H.JSONDecode, H, r.Body)
+		if o then return j end
 	end
 end
 
--- bloquear painel
-local lockId = 0
-local function bloquear(seg)
-	overlay.Visible = true
-	lockId += 1
-	local meu = lockId
-	if seg then
-		task.delay(seg, function()
-			if lockId == meu then overlay.Visible = false end
-		end)
-	end
-end
+local function eu(n) n = n:lower() return n == lp.Name:lower() or n == lp.DisplayName:lower() end
+local function acha(n) for _, p in ipairs(P:GetPlayers()) do if p.Name:lower() == n or p.DisplayName:lower() == n then return p end end end
+local function root(p) return p and p.Character and p.Character:FindFirstChild("HumanoidRootPart") end
 
--- freeze (só em mim)
-local freezeId = 0
-local function descongelar()
-	freezeId += 1
-	local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
-	if r then r.Anchored = false end
-end
-local function congelar(seg)
-	local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
-	if not r then return end
-	r.Anchored = true
-	freezeId += 1
-	local meu = freezeId
-	if seg then
-		task.delay(seg, function()
-			if freezeId == meu then descongelar() end
-		end)
-	end
-end
+local W = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+local function avisa(t) pcall(function() W:Notify({Title = "Painel", Content = t, Duration = 3}) end) end
 
--- killplus (só em mim): morre e blocos neon explodem
-local function killPlus()
-	local c = lp.Character
-	if not c then return end
-	local root = c:FindFirstChild("HumanoidRootPart")
-	local cf = root and root.CFrame
-	c:BreakJoints()
-	if not cf then return end
-	for _ = 1, 10 do
-		local part = Instance.new("Part")
-		part.Size = Vector3.new(4, 4, 4)
-		part.CanCollide = false
-		part.Material = Enum.Material.Neon
-		part.BrickColor = BrickColor.Random()
-		part.CFrame = cf
-		part.AssemblyLinearVelocity = Vector3.new(math.random(-50, 50), math.random(20, 80), math.random(-50, 50))
-		part.Parent = workspace
-		Debris:AddItem(part, 3)
-	end
-end
-
--- fling (só em mim): arremessa para o alto
-local function fling()
-	local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
-	if r then
-		r.AssemblyLinearVelocity = Vector3.new(math.random(-300, 300), 2500, math.random(-300, 300))
-	end
-end
-
--- bring (só em mim): vai até quem mandou o comando
-local function trazerPara(remetente)
-	local p = acharJogador(remetente:lower())
-	local alvoRoot = p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-	local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
-	if alvoRoot and r then
-		r.CFrame = alvoRoot.CFrame * CFrame.new(0, 0, -3)
-	end
-end
-
--- prisão simples (cada painel cria uma caixa em volta do jogador alvo)
-local jaulas = {}
-local function soltar(plr)
-	if jaulas[plr] then
-		jaulas[plr]:Destroy()
-		jaulas[plr] = nil
-	end
-end
-
-local function prender(plr, seg)
-	soltar(plr)
-	local r = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
-	if not r then return end
-
-	local c = r.Position
-	local model = Instance.new("Model")
-	model.Name = "Jaula_" .. plr.Name
-
-	local function parede(size, offset)
-		local x = Instance.new("Part")
-		x.Size = size
-		x.Anchored = true
-		x.Material = Enum.Material.Metal
-		x.Color = Color3.fromRGB(60, 60, 66)
-		x.Transparency = 0.4
-		x.CastShadow = false
-		x.CFrame = CFrame.new(c + offset)
-		x.Parent = model
-	end
-
-	parede(Vector3.new(8, 1, 8), Vector3.new(0, -3.5, 0)) -- chão
-	parede(Vector3.new(8, 1, 8), Vector3.new(0, 4.5, 0)) -- teto
-	parede(Vector3.new(1, 7, 8), Vector3.new(3.5, 0.5, 0))
-	parede(Vector3.new(1, 7, 8), Vector3.new(-3.5, 0.5, 0))
-	parede(Vector3.new(6, 7, 1), Vector3.new(0, 0.5, 3.5))
-	parede(Vector3.new(6, 7, 1), Vector3.new(0, 0.5, -3.5))
-
-	model.Parent = workspace
-	jaulas[plr] = model
-	if seg then
-		task.delay(seg, function()
-			if jaulas[plr] == model then soltar(plr) end
-		end)
-	end
-end
-
--- ESP de quem usa o painel (10 segundos)
+-- ESP 10s
 local function esp(p)
-	local c = p.Character
-	if not c then return end
+	if not p.Character then return end
 	local h = Instance.new("Highlight")
 	h.FillColor = Color3.fromRGB(150, 80, 255)
-	h.OutlineColor = Color3.new(1, 1, 1)
-	h.FillTransparency = 0.5
 	h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-	h.Parent = c
-
-	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(140, 22)
-	bb.StudsOffset = Vector3.new(0, 3.5, 0)
-	bb.AlwaysOnTop = true
-	bb.Adornee = c:FindFirstChild("Head") or c:FindFirstChild("HumanoidRootPart")
-	bb.Parent = c
-	local t = Instance.new("TextLabel")
-	t.Size = UDim2.fromScale(1, 1)
-	t.BackgroundColor3 = Color3.fromRGB(60, 30, 100)
-	t.Text = p.DisplayName
-	t.TextColor3 = Color3.new(1, 1, 1)
-	t.Font = Enum.Font.GothamBold
-	t.TextSize = 13
-	t.Parent = bb
-	round(t, 6)
-
-	task.delay(10, function()
-		h:Destroy()
-		bb:Destroy()
-	end)
+	h.Parent = p.Character
+	task.delay(10, function() h:Destroy() end)
 end
 
--- fala no chat (usado pelo /viewpaineladm e /verifique)
-local function falar(txt)
-	local ok = pcall(function()
-		TextChatService.TextChannels.RBXGeneral:SendAsync(txt)
-	end)
-	if not ok then
-		pcall(function()
-			game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(txt, "All")
-		end)
+-- acoes (so em mim)
+local jaulas = {}
+local function solta(p) if jaulas[p] then jaulas[p]:Destroy() jaulas[p] = nil end end
+local function prende(p, s)
+	solta(p)
+	local r = root(p) if not r then return end
+	local m = Instance.new("Model") m.Parent = workspace
+	local function w(sz, off)
+		local x = Instance.new("Part") x.Size = sz x.Anchored = true x.Transparency = 0.4
+		x.CFrame = CFrame.new(r.Position + off) x.Parent = m
 	end
+	w(Vector3.new(8,1,8), Vector3.new(0,-3.5,0)) w(Vector3.new(8,1,8), Vector3.new(0,4.5,0))
+	w(Vector3.new(1,7,8), Vector3.new(3.5,.5,0)) w(Vector3.new(1,7,8), Vector3.new(-3.5,.5,0))
+	w(Vector3.new(6,7,1), Vector3.new(0,.5,3.5)) w(Vector3.new(6,7,1), Vector3.new(0,.5,-3.5))
+	jaulas[p] = m
+	if s then task.delay(s, function() if jaulas[p] == m then solta(p) end end) end
 end
 
------------------------------------------------- Tags (DONO / userpainel) acima da cabeça
-local tagTexto = {} -- nome do player -> "DONO" ou "userpainel"
+local over = Instance.new("ScreenGui") over.ResetOnSpawn = false
+over.Parent = (gethui and gethui()) or game:GetService("CoreGui")
+local fr = Instance.new("Frame") fr.Size = UDim2.fromScale(1,1) fr.BackgroundColor3 = Color3.fromRGB(14,8,24)
+fr.Active = true fr.Visible = false fr.Parent = over
+local tl = Instance.new("TextLabel") tl.Size = UDim2.fromScale(1,1) tl.BackgroundTransparency = 1
+tl.Text = "Seu painel foi bloqueado pelos moderadores." tl.TextColor3 = Color3.fromRGB(255,110,140)
+tl.TextSize = 22 tl.Font = Enum.Font.GothamBold tl.Parent = fr
 
-local function arcoIris(stroke)
-	local g = Instance.new("UIGradient")
-	g.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
-		ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 255, 0)),
-		ColorSequenceKeypoint.new(0.33, Color3.fromRGB(0, 255, 0)),
-		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 255)),
-		ColorSequenceKeypoint.new(0.67, Color3.fromRGB(0, 0, 255)),
-		ColorSequenceKeypoint.new(0.83, Color3.fromRGB(255, 0, 255)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0)),
-	})
-	g.Parent = stroke
-	task.spawn(function()
-		while g.Parent do
-			g.Rotation = (g.Rotation + 4) % 360
-			task.wait()
+local fz, lb, lk = 0, 0, 0
+local fim = false
+local Win
+local function executa(de, cmd, alvo, n, txt)
+	local ch = lp.Character
+	local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+	local r = root(lp)
+	if cmd == "jail" then local p = acha(alvo) if p then prende(p, n) end return end
+	if cmd == "unjail" then local p = acha(alvo) if p then solta(p) end return end
+	if cmd == "view" then
+		if de:lower() == lp.Name:lower() then local p = acha(alvo) local h = p and p.Character and p.Character:FindFirstChildOfClass("Humanoid") if h then workspace.CurrentCamera.CameraSubject = h end end
+		return
+	end
+	if cmd == "unview" then
+		if de:lower() == lp.Name:lower() and hum then workspace.CurrentCamera.CameraSubject = hum end
+		return
+	end
+	if cmd == "verifique" then
+		if de:lower() == lp.Name:lower() then
+			local us = fb("GET", "/usuarios") or {}
+			for nome, u in pairs(us) do
+				if os.time() - (u.t or 0) < 20 and nome ~= lp.Name then
+					local p = P:FindFirstChild(nome) if p then esp(p) end
+				end
+			end
+			avisa("Verificando quem usa o painel...")
 		end
-	end)
-end
-
-local function aplicarTag(player)
-	local texto = tagTexto[player.Name]
-	local function apply()
-		local char = player.Character
-		local head = char and char:FindFirstChild("Head")
-		if not head then return end
-		local old = head:FindFirstChild("SpecialTag")
-		if old then old:Destroy() end
-		if not texto then return end
-
-		local g = Instance.new("BillboardGui")
-		g.Name = "SpecialTag"
-		g.Size = texto == "DONO" and UDim2.fromOffset(120, 36) or UDim2.fromOffset(160, 34)
-		g.StudsOffset = Vector3.new(0, 3, 0)
-		g.AlwaysOnTop = true
-		g.Adornee = head
-		g.Parent = head
-
-		local l = Instance.new("TextLabel")
-		l.Size = UDim2.fromScale(1, 1)
-		l.BackgroundColor3 = Color3.new(0, 0, 0)
-		l.BackgroundTransparency = texto == "DONO" and 0.3 or 0.5
-		l.Font = Enum.Font.GothamBold
-		l.TextScaled = true
-		l.TextColor3 = Color3.new(1, 1, 1)
-		l.Text = texto
-		l.Parent = g
-		round(l, 8)
-
-		if texto == "DONO" then
-			local st = Instance.new("UIStroke")
-			st.Thickness = 3
-			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-			st.Color = Color3.new(1, 1, 1)
-			st.Parent = l
-			arcoIris(st)
+		return
+	end
+	if not eu(alvo) then return end
+	if cmd == "kick" then task.wait(1) lp:Kick("Voce foi kickado pelos moderadores.")
+	elseif cmd == "kill" then if hum then hum.Health = 0 end
+	elseif cmd == "killplus" then
+		if ch then
+			local cf = r and r.CFrame
+			ch:BreakJoints()
+			if cf then for _ = 1, 10 do
+				local pt = Instance.new("Part") pt.Size = Vector3.new(4,4,4) pt.CanCollide = false
+				pt.Material = Enum.Material.Neon pt.BrickColor = BrickColor.Random() pt.CFrame = cf
+				pt.AssemblyLinearVelocity = Vector3.new(math.random(-50,50), math.random(20,80), math.random(-50,50))
+				pt.Parent = workspace game:GetService("Debris"):AddItem(pt, 3)
+			end end
 		end
-	end
-	pcall(apply)
-end
-
-local tagLigados = {}
-local function definirTag(player, texto)
-	if not player then return end
-	if texto == "userpainel" and tagTexto[player.Name] == "DONO" then return end
-	tagTexto[player.Name] = texto
-	aplicarTag(player)
-	if not tagLigados[player] then
-		tagLigados[player] = true
-		player.CharacterAdded:Connect(function()
-			task.wait(0.4)
-			aplicarTag(player)
-		end)
-	end
-end
-
------------------------------------------------- Chat
--- quem usa o painel (descoberto pela mensagem TAG); o dono também pode mandar comandos
-local usuariosPainel = {}
-usuariosPainel[lp.Name] = true
-
--- sempre que o dono entrar no jogo, ele fica com a tag DONO
-local function marcarDono(p)
-	if p and p.Name:lower() == DONO:lower() then definirTag(p, "DONO") end
-end
-for _, p in ipairs(Players:GetPlayers()) do marcarDono(p) end
-Players.PlayerAdded:Connect(marcarDono)
-
-local ALVO = {
-	kick = true, kill = true, killplus = true, fling = true, freeze = true,
-	unfreeze = true, bring = true, jail = true, unjail = true, view = true,
-}
-
-local function avisar(cmd, remetente, alvoNick)
-	if souEu(alvoNick) then
-		notificar(remetente .. " usou /" .. cmd .. " com você")
-	elseif remetente:lower() == lp.Name:lower() then
-		local p = acharJogador(alvoNick)
-		notificar("Você usou /" .. cmd .. " em " .. (p and p.DisplayName or alvoNick))
+	elseif cmd == "fling" then if r then r.AssemblyLinearVelocity = Vector3.new(math.random(-300,300), 2500, math.random(-300,300)) end
+	elseif cmd == "freeze" then
+		if r then r.Anchored = true fz += 1 local m = fz if n then task.delay(n, function() if fz == m and r then r.Anchored = false end end) end end
+	elseif cmd == "unfreeze" then fz += 1 if r then r.Anchored = false end
+	elseif cmd == "loopbring" then
+		lb += 1 local m = lb local lim = os.clock() + 60
+		task.spawn(function() while lb == m and not fim and os.clock() < lim do local d = root(acha(de:lower())) local rr = root(lp) if d and rr then rr.CFrame = d.CFrame * CFrame.new(0,0,-3) end task.wait(.3) end end)
+	elseif cmd == "unloopbring" then lb += 1
+	elseif cmd == "loopkill" then
+		lk += 1 local m = lk local lim = os.clock() + 60
+		task.spawn(function() while lk == m and not fim and os.clock() < lim do local h = lp.Character and lp.Character:FindFirstChildOfClass("Humanoid") if h then h.Health = 0 end task.wait(.5) end end)
+	elseif cmd == "unloopkill" then lk += 1
+	elseif cmd == "bring" then local d = root(acha(de:lower())) if d and r then r.CFrame = d.CFrame * CFrame.new(0,0,-3) end
+	elseif cmd == "say" then pcall(function() game:GetService("TextChatService").TextChannels.RBXGeneral:SendAsync(txt) end)
+	elseif cmd == "bloquear" then pcall(function() Win:Destroy() end) pcall(function() W:Destroy() end) pcall(function() over:Destroy() end) fim = true
 	end
 end
 
--- o dono é protegido: ninguém usa comandos nele, só ele mesmo
-local function ehDono(nick)
-	nick = nick:lower()
-	if nick == DONO:lower() then return true end
-	local p = acharJogador(nick)
-	return p ~= nil and p.Name:lower() == DONO:lower()
-end
-
--- bloqueia comandos no dono (só o próprio dono pode usar nele mesmo) e avisa no canto da tela
-local function protegeDono(cmd, remetente, alvo)
-	if remetente:lower() == DONO:lower() or not ehDono(alvo) then return false end
-	if remetente:lower() == lp.Name:lower() then
-		notificar("Você não pode usar comandos no dono do script.")
-	elseif lp.Name:lower() == DONO:lower() then
-		notificar(remetente .. " tentou usar /" .. cmd .. " em você")
+-- tags (DONO e userpainel) acima da cabeca, vindas do Firebase
+local function tag(p, texto)
+	local c = p.Character
+	local head = c and c:FindFirstChild("Head")
+	if not head then return end
+	local old = head:FindFirstChild("SpecialTag")
+	if old then
+		if old:FindFirstChildOfClass("TextLabel") and old:FindFirstChildOfClass("TextLabel").Text == texto then return end
+		old:Destroy()
 	end
-	return true
+	local g = Instance.new("BillboardGui")
+	g.Name = "SpecialTag" g.Size = UDim2.fromOffset(texto == "DONO" and 120 or 160, 34)
+	g.StudsOffset = Vector3.new(0, 3, 0) g.AlwaysOnTop = true g.Adornee = head g.Parent = head
+	local l = Instance.new("TextLabel") l.Size = UDim2.fromScale(1,1) l.BackgroundColor3 = Color3.new(0,0,0)
+	l.BackgroundTransparency = 0.4 l.Font = Enum.Font.GothamBold l.TextScaled = true
+	l.TextColor3 = Color3.new(1,1,1) l.Text = texto l.Parent = g
+	Instance.new("UICorner", l).CornerRadius = UDim.new(0, 8)
+	if texto == "DONO" then
+		local st = Instance.new("UIStroke") st.Thickness = 3 st.Color = Color3.new(1,1,1) st.Parent = l
+		local gr = Instance.new("UIGradient")
+		gr.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255,0,0)), ColorSequenceKeypoint.new(.25, Color3.fromRGB(255,255,0)), ColorSequenceKeypoint.new(.5, Color3.fromRGB(0,255,0)), ColorSequenceKeypoint.new(.75, Color3.fromRGB(0,0,255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255,0,0))})
+		gr.Parent = st
+		task.spawn(function() while gr.Parent do gr.Rotation = (gr.Rotation + 4) % 360 task.wait() end end)
+	end
 end
 
-local procurandoAte = 0
-local respondeuAte = 0
-local ultimaChave, ultimoTempo = "", 0
-
-local function onMessage(remetente, texto)
-	-- evita processar a mesma mensagem duas vezes (os dois sistemas de chat)
-	local chave = remetente .. "|" .. texto
-	if chave == ultimaChave and os.clock() - ultimoTempo < 0.7 then return end
-	ultimaChave, ultimoTempo = chave, os.clock()
-
-	local euMesmo = remetente:lower() == lp.Name:lower()
-
-	-- resposta de outro painel ao /viewpaineladm e /verifique
-	if texto == TAG then
-		local novo = not usuariosPainel[remetente]
-		usuariosPainel[remetente] = true
-		definirTag(Players:FindFirstChild(remetente), "userpainel")
-		-- painel novo apareceu: responde uma vez para ele nos conhecer também
-		if novo and not euMesmo and os.clock() > respondeuAte then
-			respondeuAte = os.clock() + 3
-			task.delay(math.random() * 1.5, function() falar(TAG) end)
-		end
-		if os.clock() < procurandoAte and not euMesmo then
-			local p = Players:FindFirstChild(remetente)
-			if p then
-				esp(p)
-				notificar(p.DisplayName .. " usa o painel")
+task.spawn(function()
+	while not fim do
+		local us = fb("GET", "/usuarios")
+		if us then
+			for nome, u in pairs(us) do
+				if os.time() - (u.t or 0) < 20 then
+					local p = P:FindFirstChild(nome)
+					if p then pcall(tag, p, nome:lower() == DONO:lower() and "DONO" or "userpainel") end
+				end
 			end
 		end
-		return
+		task.wait(3)
 	end
-
-	-- só aceita comando de quem usa o painel (inclui você e o dono)
-	if not (euMesmo or remetente:lower() == DONO:lower() or usuariosPainel[remetente]) then return end
-	local t = texto:lower()
-
-	-- bloquear painel
-	local nick, num = t:match("^%s*bloquear painel%s+(%S+)%s*(%d*)")
-	if nick then
-		if protegeDono("bloquear painel", remetente, nick) then return end
-		avisar("bloquear painel", remetente, nick)
-		if souEu(nick) then bloquear(tonumber(num)) end
-		return
-	end
-
-	-- say <nick> <mensagem>: o jogador escolhido envia a mensagem no chat
-	local snick, smsg = texto:match("^%s*[/;]?[Ss][Aa][Yy]%s+(%S+)%s+(.+)$")
-	if snick then
-		snick = snick:lower()
-		if protegeDono("say", remetente, snick) then return end
-		avisar("say", remetente, snick)
-		if souEu(snick) then falar(smsg:sub(1, 200)) end
-		return
-	end
-
-	local cmd, alvo, n = t:match("^%s*[/;]?(%a+)%s*(%S*)%s*(%d*)")
-	if not cmd then return end
-	n = tonumber(n)
-
-	if ALVO[cmd] and protegeDono(cmd, remetente, alvo) then return end
-	if ALVO[cmd] then avisar(cmd, remetente, alvo) end
-
-	if cmd == "kick" then
-		if souEu(alvo) then
-			task.wait(1) -- dá tempo de ver a notificação
-			lp:Kick("Você foi kickado pelos moderadores.")
-		end
-	elseif cmd == "kill" then
-		if souEu(alvo) then
-			local h = lp.Character and lp.Character:FindFirstChildOfClass("Humanoid")
-			if h then h.Health = 0 end
-		end
-	elseif cmd == "killplus" then
-		if souEu(alvo) then killPlus() end
-	elseif cmd == "fling" then
-		if souEu(alvo) then fling() end
-	elseif cmd == "freeze" then
-		if souEu(alvo) then congelar(n) end
-	elseif cmd == "unfreeze" then
-		if souEu(alvo) then descongelar() end
-	elseif cmd == "bring" then
-		if souEu(alvo) then trazerPara(remetente) end
-	elseif cmd == "jail" then
-		local p = acharJogador(alvo)
-		if p then prender(p, n) end
-	elseif cmd == "unjail" then
-		local p = acharJogador(alvo)
-		if p then soltar(p) end
-	elseif cmd == "view" then
-		if euMesmo then
-			local p = acharJogador(alvo)
-			local h = p and p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-			if h then workspace.CurrentCamera.CameraSubject = h end
-		end
-	elseif cmd == "unview" then
-		if euMesmo then
-			local h = lp.Character and lp.Character:FindFirstChildOfClass("Humanoid")
-			if h then workspace.CurrentCamera.CameraSubject = h end
-		end
-	elseif cmd == "viewpaineladm" then
-		if euMesmo then
-			procurandoAte = os.clock() + 6
-			notificar("Procurando quem usa o painel...")
-		elseif os.clock() > respondeuAte then
-			respondeuAte = os.clock() + 5
-			task.delay(math.random() * 1.5, function() falar(TAG) end)
-		end
-	end
-end
-
--- escuta o chat o tempo todo (não depende do chat estar aberto)
-pcall(function()
-	TextChatService.MessageReceived:Connect(function(m)
-		if m.TextSource then
-			local p = Players:GetPlayerByUserId(m.TextSource.UserId)
-			if p then task.spawn(onMessage, p.Name, m.Text) end
-		end
-	end)
 end)
 
-local function hook(p)
-	p.Chatted:Connect(function(t) task.spawn(onMessage, p.Name, t) end)
-end
-for _, p in ipairs(Players:GetPlayers()) do hook(p) end
-Players.PlayerAdded:Connect(hook)
+-- registra este painel e escuta comandos
+task.spawn(function() while not fim do fb("PUT", "/usuarios/" .. lp.Name, {t = os.time(), job = game.JobId, place = game.PlaceId, uid = lp.UserId, nome = lp.DisplayName}) task.wait(4) end end)
 
------------------------------------------------- Controles do painel
-local alvoSelecionado = ""
-
-local function listaJogadores()
-	local t = {}
-	for _, p in ipairs(Players:GetPlayers()) do
-		table.insert(t, p.Name)
-	end
-	return t
-end
-
-local Dropdown = Section:Dropdown({
-	Title = "Selecionar Jogador",
-	Values = listaJogadores(),
-	Value = "",
-	Callback = function(opt)
-		if type(opt) == "table" then opt = opt.Title or opt[1] end
-		alvoSelecionado = opt or ""
-	end
-})
-
-local function atualizarLista()
-	local l = listaJogadores()
-	if not pcall(function() Dropdown:Refresh(l) end) then
-		pcall(function() Dropdown:SetValues(l) end)
-	end
-end
-Players.PlayerAdded:Connect(atualizarLista)
-Players.PlayerRemoving:Connect(function() task.defer(atualizarLista) end)
-
--- clicou no comando -> manda no chat
-local function enviar(texto, precisaAlvo, extra)
-	if precisaAlvo and alvoSelecionado ~= "" and lp.Name:lower() ~= DONO:lower()
-		and alvoSelecionado:lower() == DONO:lower() then
-		notificar("Você não pode usar comandos no dono do script.")
-		return
-	end
-	if precisaAlvo and alvoSelecionado == "" then
-		notificar("Selecione um jogador primeiro.")
-		return
-	end
-	falar(texto .. (precisaAlvo and (" " .. alvoSelecionado) or "") .. (extra and (" " .. extra) or ""))
-end
-
-local comandos = {
-	{ "kick", "O jogador é kickado com a mensagem dos moderadores.", true },
-	{ "kill", "O personagem do jogador morre.", true },
-	{ "killplus", "O jogador morre e blocos neon explodem em volta.", true },
-	{ "fling", "Arremessa o jogador para o alto.", true },
-	{ "freeze", "Congela o jogador até o unfreeze.", true },
-	{ "unfreeze", "Descongela o jogador.", true },
-	{ "bring", "O jogador é teleportado até você.", true },
-	{ "jail", "Prisão em volta do jogador para todos que usam o painel.", true },
-	{ "unjail", "Solta o jogador da prisão.", true },
-	{ "view", "Sua câmera passa a observar o jogador.", true },
-	{ "unview", "Sua câmera volta para o seu personagem.", false },
-	{ "viewpaineladm", "Mostra com ESP por 10s quem usa o mesmo painel.", false },
-}
-
-for _, c in ipairs(comandos) do
-	Section:Button({
-		Title = c[1],
-		Desc = c[2],
-		Callback = function() enviar(";" .. c[1], c[3]) end
-	})
-end
-
-Section:Button({
-	Title = "bloquear painel",
-	Desc = "Bloqueia o painel do jogador selecionado.",
-	Callback = function() enviar("bloquear painel", true) end
-})
-
--- fazer o jogador escolhido falar uma mensagem no chat
-local mensagem = ""
-
-Section:Input({
-	Title = "Mensagem",
-	Value = "",
-	Placeholder = "Digite a mensagem (ex: oi)",
-	Callback = function(v) mensagem = v or "" end
-})
-
-Section:Button({
-	Title = "Enviar",
-	Desc = "O jogador selecionado envia a mensagem no chat.",
-	Callback = function()
-		if mensagem:gsub("%s", "") == "" then
-			notificar("Escreva uma mensagem primeiro.")
-			return
+-- procura quem usa o painel (ESP 10s); o dono faz isso ao entrar e quando alguem entra
+local function verificar()
+	local us = fb("GET", "/usuarios") or {}
+	for nome, u in pairs(us) do
+		if os.time() - (u.t or 0) < 20 and nome ~= lp.Name then
+			local p = P:FindFirstChild(nome) if p then esp(p) end
 		end
-		enviar(";say", true, mensagem:sub(1, 200))
 	end
-})
+end
+if lp.Name:lower() == DONO:lower() then
+	task.delay(5, verificar)
+	P.PlayerAdded:Connect(function() task.wait(4) verificar() end)
+end
 
--- avisa no chat que este painel está em uso (quem tem o painel ganha a tag userpainel)
-task.delay(2, function() falar(TAG) end)
+-- botao de sair do jogo: leva ao servidor de outro usuario do painel (se nao houver, sai normal)
+local saindo = false
+local function outroServidor()
+	local us = fb("GET", "/usuarios") or {}
+	local l = {}
+	for nome, u in pairs(us) do
+		if os.time() - (u.t or 0) < 20 and nome ~= lp.Name and u.job and u.place and u.job ~= game.JobId then l[#l+1] = {nome, u} end
+	end
+	if #l == 0 then return nil end
+	return l[math.random(#l)]
+end
+local function ligaSair(b)
+	if b:GetAttribute("pt") then return end
+	b:SetAttribute("pt", true)
+	pcall(function() for _, c in ipairs(getconnections(b.Activated)) do c:Disable() end end)
+	b.Activated:Connect(function()
+		if saindo or fim then return end
+		saindo = true
+		local s = outroServidor()
+		if s then
+			avisa("Levando voce ao servidor de " .. s[1] .. "...")
+			pcall(function() game:GetService("TeleportService"):TeleportToPlaceInstance(s[2].place, s[2].job, lp) end)
+		else
+			game:Shutdown()
+		end
+	end)
+end
+pcall(function()
+	local cg = game:GetService("CoreGui")
+	local function olha(o)
+		local n = o.Name:lower()
+		if o:IsA("GuiButton") and n:find("leavegame") and not n:find("cancel") and not n:find("dont") then ligaSair(o) end
+	end
+	for _, o in ipairs(cg:GetDescendants()) do olha(o) end
+	cg.DescendantAdded:Connect(olha)
+end)
+
+local vistos = {}
+task.spawn(function()
+	while true do
+		local l = fb("GET", "/comandos")
+		if l then for id, c in pairs(l) do
+			if not vistos[id] then
+				vistos[id] = true
+				if os.time() - (c.t or 0) > 8 then fb("DELETE", "/comandos/" .. id) end
+				if os.time() - (c.t or 0) < 10 and c.job == game.JobId then
+					local alvo = (c.alvo or ""):lower()
+					if alvo:lower() == DONO:lower() and c.de:lower() ~= DONO:lower() then
+						if eu(DONO) then avisa(c.de .. " tentou usar /" .. c.cmd .. " em voce") end
+					else
+						pcall(executa, c.de, c.cmd, alvo, tonumber(c.n), c.txt)
+					end
+				end
+			end
+		end end
+		task.wait(2)
+	end
+end)
+
+-- apaga sozinho comandos velhos, mesmo que ninguem tenha processado
+task.spawn(function()
+	while not fim do
+		task.wait(30)
+		local l = fb("GET", "/comandos")
+		if l then for id, c in pairs(l) do
+			if os.time() - (c.t or 0) > 20 then fb("DELETE", "/comandos/" .. id) end
+		end end
+	end
+end)
+
+-- interface
+Win = W:CreateWindow({Title = "Painel Piter Admin", Icon = "shield", Folder = "PainelPiterAdmin", Size = UDim2.fromOffset(520, 420), Transparent = true, HideSearchBar = true})
+local Sec = Win:Tab({Title = "Comandos", Icon = "terminal"}):Section({Title = "Admin", Opened = true})
+
+local alvo, msg = "", ""
+local function lista() local t = {} for _, p in ipairs(P:GetPlayers()) do t[#t+1] = p.Name end return t end
+local dd = Sec:Dropdown({Title = "Selecionar Jogador", Values = lista(), Value = "",
+	Callback = function(o) if type(o) == "table" then o = o.Title or o[1] end alvo = o or "" end})
+local function atualiza() if not pcall(function() dd:Refresh(lista()) end) then pcall(function() dd:SetValues(lista()) end) end end
+P.PlayerAdded:Connect(atualiza) P.PlayerRemoving:Connect(function() task.defer(atualiza) end)
+
+local function falar(t)
+	local ok = pcall(function() game:GetService("TextChatService").TextChannels.RBXGeneral:SendAsync(t) end)
+	if not ok then pcall(function() game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(t, "All") end) end
+end
+
+local function manda(cmd, precisa, n, txt)
+	if precisa and alvo == "" then avisa("Selecione um jogador primeiro.") return end
+	if precisa and alvo:lower() == DONO:lower() and lp.Name:lower() ~= DONO:lower() then avisa("Voce nao pode usar comandos no dono do script.") return end
+	fb("POST", "/comandos", {cmd = cmd, alvo = precisa and alvo or "", n = n or "", txt = txt or "", de = lp.Name, t = os.time(), job = game.JobId})
+	falar("/" .. cmd .. (precisa and (" " .. alvo) or "") .. ((txt and txt ~= "") and (" " .. txt) or ""))
+end
+
+for _, c in ipairs({"kick","kill","killplus","fling","freeze","unfreeze","bring","jail","unjail","view","loopbring","unloopbring","loopkill","unloopkill","bloquear"}) do
+	Sec:Button({Title = c, Callback = function() manda(c, true) end})
+end
+Sec:Button({Title = "tp", Desc = "Teleporta voce ate o jogador selecionado", Callback = function()
+	if alvo == "" then avisa("Selecione um jogador primeiro.") return end
+	local d, r = root(acha(alvo:lower())), root(lp)
+	if d and r then r.CFrame = d.CFrame * CFrame.new(0,0,3) else avisa("Nao achei o jogador.") end
+end})
+Sec:Button({Title = "unview", Callback = function() manda("unview", false) end})
+Sec:Button({Title = "verifique", Desc = "ESP 10s em quem usa o painel", Callback = function() manda("verifique", false) end})
+-- aba Servidores ADM (todos que usam o painel, em qualquer jogo)
+local TS = game:GetService("TeleportService")
+local Tab2 = Win:Tab({Title = "Servidores ADM", Icon = "server"})
+local Sec2 = Tab2:Section({Title = "Quem esta usando o painel", Opened = true})
+local botoes = {}
+local function atualizaServidores()
+	for _, b in ipairs(botoes) do pcall(function() b:Destroy() end) end
+	botoes = {}
+	local us = fb("GET", "/usuarios") or {}
+	local achou = false
+	for nome, u in pairs(us) do
+		if os.time() - (u.t or 0) < 20 and nome ~= lp.Name and u.job and u.place then
+			achou = true
+			local foto = u.uid and ("rbxthumb://type=AvatarHeadShot&id=" .. u.uid .. "&w=150&h=150") or nil
+			local b = Sec2:Button({Icon = foto, Title = nome, Desc = u.job == game.JobId and "No seu servidor" or "Toque para entrar no servidor",
+				Callback = function()
+					if u.job == game.JobId then avisa("Voce ja esta nesse servidor.") return end
+					avisa("Entrando no servidor de " .. nome .. "...")
+					pcall(function() TS:TeleportToPlaceInstance(u.place, u.job, lp) end)
+				end})
+			botoes[#botoes + 1] = b
+		end
+	end
+	if not achou then avisa("Ninguem mais esta usando o painel agora.") end
+end
+Sec2:Button({Title = "Atualizar lista", Desc = "Busca quem esta online agora", Callback = atualizaServidores})
+task.delay(2, atualizaServidores)
+
+-- aba Scripts Piter
+local Tab3 = Win:Tab({Title = "Scripts Piter", Icon = "code"})
+local Sec3 = Tab3:Section({Title = "Scripts", Opened = true})
+local LINK_SITE = "https://keyx-piter.web.app"
+for _, s in ipairs({
+	{"B1 AI GPT", "https://pastebin.com/raw/jxkNgjZM"},
+	{"B2 AI GPT ANTIGO", "https://pastebin.com/raw/AF9BgBXJ"},
+	{"ADM antigo", "https://pastebin.com/raw/v3XWkTJC"},
+}) do
+	pcall(function() Sec3:Paragraph({Title = s[1], Desc = "Script do Piter"}) end)
+	Sec3:Button({Title = "Executar", Desc = s[1], Callback = function()
+		avisa("Executando " .. s[1] .. "...")
+		if not pcall(function() loadstring(game:HttpGet(s[2]))() end) then avisa("Nao consegui executar " .. s[1] .. ".") end
+	end})
+end
+pcall(function() Sec3:Paragraph({Title = "Quer mais scripts?", Desc = "Isso e so metade. Va ao nosso site e pegue mais: " .. LINK_SITE}) end)
+Sec3:Button({Title = "Copiar link do site", Desc = LINK_SITE, Callback = function()
+	local copiar = setclipboard or toclipboard
+	if copiar and pcall(copiar, LINK_SITE) then avisa("Link copiado!") else avisa("Link: " .. LINK_SITE) end
+end})
+
+Sec:Input({Title = "Mensagem", Placeholder = "ex: oi", Callback = function(v) msg = v or "" end})
+Sec:Button({Title = "Enviar", Desc = "O jogador selecionado fala no chat", Callback = function()
+	if msg:gsub("%s", "") == "" then avisa("Escreva uma mensagem primeiro.") return end
+	manda("say", true, nil, msg:sub(1, 200))
+end})
